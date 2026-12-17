@@ -1,0 +1,33 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python -m dvc_pipeline.prepare
+    deps:
+    - path: dvc_pipeline/input/orders.parquet
+      hash: md5
+      md5: 441ccd32fef000c7ee29e857da240063
+      size: 9058254
+    - path: dvc_pipeline/prepare.py
+      hash: md5
+      md5: ed3be20c409d2248395314269fd69903
+      size: 8028
+    - path: training/schema.py
+      hash: md5
+      md5: 66049003db3bff0acd7949e833bb41e0
+      size: 625
+    params:
+      dvc_pipeline/params.yaml:
+        split.test_cutoff_date: '2018-01-01'
+    outs:
+    - path: dvc_pipeline/data/test_fraud.parquet
+      hash: md5
+      md5: 5c02fd69e7bf07752235ac7949b44135
+      size: 4950383
+    - path: dvc_pipeline/data/train_fraud.parquet
+      hash: md5
+      md5: 030efff23c45aa185808b7976f997252
+      size: 4130939
+    - path: feature_store/data/customer_features.parquet
+      hash: md5
+      md5: c0c238e4e7167b8eb77ff53b0986d983
+      size: 6305138

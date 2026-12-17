@@ -1,0 +1,6 @@
+[core]
+    no_scm = True
+    remote = storage
+['remote "storage"']
+    url = s3://dvc-storage
+    endpointurl = http://localhost:9000

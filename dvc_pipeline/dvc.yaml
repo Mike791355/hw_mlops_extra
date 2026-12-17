@@ -1,0 +1,15 @@
+stages:
+  preprocess:
+    wdir: ..
+    cmd: python -m dvc_pipeline.prepare
+    deps:
+      - dvc_pipeline/prepare.py
+      - dvc_pipeline/input/orders.parquet
+      - training/schema.py
+    params:
+      - dvc_pipeline/params.yaml:
+          - split.test_cutoff_date
+    outs:
+      - dvc_pipeline/data/train_fraud.parquet
+      - dvc_pipeline/data/test_fraud.parquet
+      - feature_store/data/customer_features.parquet

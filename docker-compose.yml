@@ -1,0 +1,92 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: olistguard-mlflow-postgres
+    environment:
+      POSTGRES_USER: mlflow_user
+      POSTGRES_PASSWORD: mlflow_password
+      POSTGRES_DB: mlflow_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlflow_user -d mlflow_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rustfs:
+    image: rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    container_name: olistguard-rustfs
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: olistguard_admin
+      RUSTFS_SECRET_KEY: olistguard_password
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - rustfs-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: olistguard-feast-redis
+    ports:
+      - "6379:6379"
+
+  # Локальный CH только для изолированного стенда HW07.
+  # Для сквозного пайплайна используйте ClickHouse из HW03 (:8123) —
+  # не поднимайте этот сервис вместе с HW03 (конфликт :8123).
+  # Запуск: docker compose --profile with-local-ch up -d
+  clickhouse:
+    profiles: ["with-local-ch"]
+    image: clickhouse/clickhouse-server:24.8
+    container_name: olistguard-feast-clickhouse
+    ports:
+      - "8123:8123"
+    environment:
+      CLICKHOUSE_DB: olist_dwh
+
+  mlflow:
+    # Мажор как в демо лекции 7 (MLflow 3.x); образ с psycopg2/boto3
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: olistguard-mlflow:3.15.1
+    container_name: olistguard-mlflow-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    environment:
+      AWS_ACCESS_KEY_ID: olistguard_admin
+      AWS_SECRET_ACCESS_KEY: olistguard_password
+      MLFLOW_S3_ENDPOINT_URL: http://rustfs:9000
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        python /init_buckets.py
+        exec mlflow server \
+          --backend-store-uri postgresql://mlflow_user:mlflow_password@postgres:5432/mlflow_db \
+          --artifacts-destination s3://mlflow-artifacts \
+          --serve-artifacts --host 0.0.0.0 --port 5000
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
+  rustfs-data:

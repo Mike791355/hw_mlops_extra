@@ -1,0 +1,14 @@
+.DS_Store
+.venv/
+.pytest_cache/
+.dvc-site-cache/
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local
+__pycache__/
+catboost_info/
+common.zip
+dvc_pipeline/input/*.parquet
+dvc_pipeline/data/
+feature_store/data/
+mlruns/

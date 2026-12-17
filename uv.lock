@@ -1272,7 +1272,7 @@ wheels = [
 ]
 
 [[package]]
-name = "hw07-mlflow-feast-dvc"
+name = "olistguard-mlflow-feast-dvc"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

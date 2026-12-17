@@ -1,9 +1,8 @@
 [project]
-name = "hw07-mlflow-feast-dvc"
+name = "olistguard-mlflow-feast-dvc"
 version = "0.1.0"
-description = "HW07: Feast Feature Store, DVC, Optuna HPO and MLflow Model Registry"
+description = "Feast Feature Store, DVC, Optuna HPO and MLflow Model Registry for OlistGuard"
 readme = "README.md"
-# Как демо лекции 7: Feast/MLflow 3.x на Python 3.11
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "boto3>=1.34.0",

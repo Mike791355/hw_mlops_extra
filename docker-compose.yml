@@ -41,7 +41,7 @@ services:
     ports:
       - "6379:6379"
 
-  # Локальный CH только для изолированного стенда HW07.
+  # Локальный ClickHouse для отдельного стенда.
   # Для сквозного пайплайна используйте ClickHouse из HW03 (:8123) —
   # не поднимайте этот сервис вместе с HW03 (конфликт :8123).
   # Запуск: docker compose --profile with-local-ch up -d
@@ -55,7 +55,6 @@ services:
       CLICKHOUSE_DB: olist_dwh
 
   mlflow:
-    # Мажор как в демо лекции 7 (MLflow 3.x); образ с psycopg2/boto3
     build:
       context: .
       dockerfile: Dockerfile

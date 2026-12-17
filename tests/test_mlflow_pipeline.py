@@ -1,6 +1,5 @@
 """
 Тесты для проверки Feast Feature Store и пайплайна MLflow.
-HW07: Feast and MLflow Tests.
 """
 
 from pathlib import Path
